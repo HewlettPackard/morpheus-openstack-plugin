@@ -9,7 +9,6 @@ import org.apache.http.conn.ssl.SSLConnectionSocketFactory
 import org.apache.http.conn.ssl.SSLContextBuilder
 import org.apache.http.conn.ssl.TrustStrategy
 
-import javax.json.Json
 import javax.net.ssl.SSLSession
 import javax.net.ssl.SSLSocket
 import org.apache.http.client.methods.*
@@ -104,7 +103,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("listFlavors: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -134,7 +133,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("getFlavor: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -208,7 +207,7 @@ class OpenStackComputeUtility {
 						if(results.data) {
 							rtn.results = results.data
 						} else {
-							rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+							rtn.results = results.data
 						}
 					} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
 						authConfig.expireToken = true
@@ -245,7 +244,7 @@ class OpenStackComputeUtility {
 						if(results.data) {
 							rtn.results = results.data
 						} else {
-							rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+							rtn.results = results.data
 						}
 					}
 				}
@@ -554,7 +553,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("servers: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -584,7 +583,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("hypervisors: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -614,7 +613,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("hypervisors: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -651,7 +650,7 @@ class OpenStackComputeUtility {
 						rtn.results = results.data
 						rtn.results.floatingips = rtn.results.floatingips?.findAll{ it.tenant_id == projectId}
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 						rtn.results.floatingips = rtn.results.floatingips?.findAll{ it.tenant_id == projectId}
 					}
 					log.debug("listFloatingIps: ${rtn.results}")
@@ -682,7 +681,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("listFloatingIps: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -716,7 +715,7 @@ class OpenStackComputeUtility {
 						log.debug("allocateFloatingIp: ${results}")
 						rtn.success = results?.success && results?.error != true
 						if(rtn.success) {
-							rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+							rtn.results = results.data ?: [:]
 							log.debug("allocateFloatingIp: ${rtn.results}")
 							foundIp = true
 						} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -759,7 +758,7 @@ class OpenStackComputeUtility {
 					rtn.success = results?.success && results?.error != true
 					if(rtn.success) {
 						rtn.ipAddress = freeIp
-						rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+						rtn.results = results.data ?: [:]
 						log.debug("assignFloatingIp: ${rtn.results}")
 					} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
 						authConfig.expireToken = true
@@ -806,7 +805,7 @@ class OpenStackComputeUtility {
 							rtn.results.floatingips = rtn.results.floating_ips
 						}
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					// filter out IPs that have been assigned to an instance or a port.
 					rtn.results.floatingips = rtn.results.floatingips?.findAll{it.status == 'DOWN' || (it.status == 'ACTIVE' && !it.fixed_ip_address && !it.port_id)}
@@ -867,7 +866,7 @@ class OpenStackComputeUtility {
 				log.debug("allocateFloatingIp: ${results}")
 				rtn.success = results?.success && results?.error != true
 				if(rtn.success) {
-					rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+					rtn.results = results.data ?: [:]
 					log.debug("allocateFloatingIp: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
 					authConfig.expireToken = true
@@ -899,7 +898,7 @@ class OpenStackComputeUtility {
 					rtn.success = results?.success && results?.error != true
 					if(rtn.success) {
 						rtn.ipAddress = freeIp
-						rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+						rtn.results = results.data ?: [:]
 						log.debug("assignFloatingIp: ${rtn.results}")
 					} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
 						authConfig.expireToken = true
@@ -1074,7 +1073,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					if(results.errorCode == 404) {
 						rtn.success = true
@@ -1326,7 +1325,7 @@ class OpenStackComputeUtility {
 						if(results.data) {
 							rtn.results = results.data
 						} else {
-							rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+							rtn.results = results.data
 						}
 						log.debug("rebuildServer: ${rtn.results}")
 					} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1360,7 +1359,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					if(results.data?.server?.status.toLowerCase() == "error") {
 						rtn.errorMsg = getNovaError(results)
@@ -1405,7 +1404,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					//rtn.results = results.data
 					log.debug("getConsole: ${rtn.results}")
@@ -1436,7 +1435,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("listAvailabilityZones results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1467,7 +1466,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("listStorageAvailabilityZones results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1500,7 +1499,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					if(rtn.results?.security_groups) {
 						rtn.results.security_groups = rtn.results.security_groups.findAll { !it.tenant_id || it.tenant_id == projectId }
@@ -1538,7 +1537,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					//rtn.results = results.data
 					if(results.errorCode == 404) {
@@ -1579,7 +1578,7 @@ class OpenStackComputeUtility {
 					authConfig.expireToken = true
 					return serverActionWithContent(client, authConfig, projectId, externalId, body)
 				} else {
-					def content = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : []
+					def content = results.data ?: []
 					rtn.error = content?.badRequest?.message ?: 'Error performing server action with content'
 				}
 			} else {
@@ -1606,7 +1605,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("listServerGroups: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1636,7 +1635,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					rtn.data = rtn.results
 					log.debug("listVolumeTypes results: ${rtn.results}")
@@ -1667,7 +1666,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					//rtn.results = results.data
 					log.debug("listServerVolumes: ${rtn.results}")
@@ -1719,7 +1718,7 @@ class OpenStackComputeUtility {
 						if(results.data) {
 							rtn.results = results.data
 						} else {
-							rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+							rtn.results = results.data
 						}
 						//rtn.results = results.data
 						log.debug("create volume: ${rtn.results}")
@@ -1753,7 +1752,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					//rtn.results = results.data
 					log.debug("attachVolume: ${rtn.results}")
@@ -1786,7 +1785,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					//rtn.results = results.data
 					log.debug("cinderAttachVolume: ${rtn.results}")
@@ -1879,7 +1878,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("getVolumeDetail results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1909,7 +1908,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+						rtn.results = results.data ?: [:]
 					}
 					log.debug("listVolumes results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -1940,7 +1939,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+						rtn.results = results.data ?: [:]
 					}
 					log.debug("listVolumeSnapshots results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -2012,7 +2011,7 @@ class OpenStackComputeUtility {
 				rtn.success = results?.success && results?.error != true
 				if(rtn.success) {
 					log.debug("resizeVolume: ${rtn.results}")
-					rtn.results = results.content ? new groovy.json.JsonSlurper().parseText(results.content) : [:]
+					rtn.results = results.data ?: [:]
 				} else if(results.errorCode == 401 && !authConfig.expireToken) {
 					authConfig.expireToken = true
 					return createVolumeImage(client, authConfig, projectId, volumeId)
@@ -2101,7 +2100,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("getVolumeSnapshot results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -2139,7 +2138,7 @@ class OpenStackComputeUtility {
 						if(results.data) {
 							rtn.results = results.data
 						} else {
-							rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+							rtn.results = results.data
 						}
 						log.debug("createVolumeSnapshot results: ${rtn.results}")
 						if(!opts.hasProperty('waitForReady') || opts.waitForReady == true) {
@@ -2255,7 +2254,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("getImageDetail results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -2263,7 +2262,7 @@ class OpenStackComputeUtility {
 					return getImageDetail(client, authConfig, projectId, imageId)
 				} else {
 					rtn.success = false
-					rtn.msg = results.content
+					rtn.msg = results.data?.toString()
 					rtn.statusCode = results.statusCode
 				}
 			} else {
@@ -2288,7 +2287,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					log.debug("getSubnetDetail results: ${rtn.results}")
 				} else if(results.error == UNAUTHORIZED_ERROR && !authConfig.expireToken) {
@@ -2838,7 +2837,7 @@ class OpenStackComputeUtility {
 					if(results.data) {
 						rtn.results = results.data
 					} else {
-						rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+						rtn.results = results.data
 					}
 					rtn.imageId = rtn.results.id
 					opts.imageId = rtn.imageId
@@ -3688,12 +3687,8 @@ class OpenStackComputeUtility {
 			} else if(rtn.errorCode && !rtn.error) {
 				rtn.error = getApiError(rtn)
 			} else {
-				if(!rtn.data && rtn.content) {
-					try {
-						rtn.results = new groovy.json.JsonSlurper().parseText(rtn.content)
-					} catch(ex2) {
-						log.warn("Error parsing json response: {}", ex2, ex2)
-					}
+				if(rtn.data) {
+					rtn.results = rtn.data
 				}
 			}
 
@@ -4184,7 +4179,7 @@ class OpenStackComputeUtility {
 			if(results.data) {
 				rtn.results = results.data
 			} else {
-				rtn.results = new groovy.json.JsonSlurper().parseText(results.content)
+				rtn.results = results.data
 			}
 
 			log.debug "retrieveImages rtn.results.images size: ${rtn.results?.images?.size()}"
@@ -7034,7 +7029,7 @@ class OpenStackComputeUtility {
 			if(results) {
 				if(results.data) {
 					if(results.data instanceof Number) {
-						rtn = results.content ?: results.data.toString()
+						rtn = results.data.toString()
 					} else if(results.data instanceof CharSequence) {
 						rtn = results.data
 					} else if(results.data['NeutronError']?.message) {
@@ -7059,8 +7054,6 @@ class OpenStackComputeUtility {
 					}
 				} else if(results.msg) {
 					rtn = results.msg
-				} else if(results.content) {
-					rtn = results.content
 				} else if(results.statusCode == 404) {
 					rtn = 'not found'
 				} else if(results.error) {

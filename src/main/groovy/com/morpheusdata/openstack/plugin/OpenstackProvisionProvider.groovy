@@ -3,6 +3,9 @@ package com.morpheusdata.openstack.plugin
 import com.morpheusdata.core.AbstractProvisionProvider
 import com.morpheusdata.core.MorpheusContext
 import com.morpheusdata.core.Plugin
+import com.morpheusdata.core.providers.WorkloadProvisionProvider
+import com.morpheusdata.core.providers.ComputeProvisionProvider
+import com.morpheusdata.core.providers.HostProvisionProvider
 import com.morpheusdata.model.ComputeServer
 import com.morpheusdata.model.ComputeServerInterfaceType
 import com.morpheusdata.model.ComputeTypeLayout
@@ -15,12 +18,13 @@ import com.morpheusdata.model.VirtualImage
 import com.morpheusdata.model.Workload
 import com.morpheusdata.model.provisioning.WorkloadRequest
 import com.morpheusdata.request.ResizeRequest
+import com.morpheusdata.response.ProvisionResponse
 import com.morpheusdata.response.ServiceResponse
 import com.morpheusdata.response.WorkloadResponse
 import groovy.util.logging.Slf4j
 
 @Slf4j
-class OpenstackProvisionProvider extends AbstractProvisionProvider {
+class OpenstackProvisionProvider extends AbstractProvisionProvider implements WorkloadProvisionProvider, ComputeProvisionProvider, WorkloadProvisionProvider.ResizeFacet, HostProvisionProvider.ResizeFacet {
 
 	OpenstackPlugin plugin
 	MorpheusContext morpheusContext
@@ -75,12 +79,10 @@ class OpenstackProvisionProvider extends AbstractProvisionProvider {
 		return ServiceResponse.error()
 	}
 
-	@Override
 	ServiceResponse validateInstance(Instance instance, Map opts) {
 		return ServiceResponse.error()
 	}
 
-	@Override
 	ServiceResponse validateDockerHost(ComputeServer server, Map opts) {
 		return ServiceResponse.error()
 	}
@@ -92,7 +94,7 @@ class OpenstackProvisionProvider extends AbstractProvisionProvider {
 	}
 
 	@Override
-	ServiceResponse<WorkloadResponse> runWorkload(Workload workload, WorkloadRequest workloadRequest, Map opts) {
+	ServiceResponse<ProvisionResponse> runWorkload(Workload workload, WorkloadRequest workloadRequest, Map opts) {
 		log.debug "runWorkload ${workload.configs} ${opts}"
 		return ServiceResponse.error()
 	}
@@ -133,7 +135,12 @@ class OpenstackProvisionProvider extends AbstractProvisionProvider {
 	}
 
 	@Override
-	ServiceResponse<WorkloadResponse> getServerDetails(ComputeServer server) {
+	ServiceResponse finalizeWorkload(Workload workload) {
+		return ServiceResponse.success()
+	}
+
+	@Override
+	ServiceResponse<ProvisionResponse> getServerDetails(ComputeServer server) {
 		return ServiceResponse.error()
 	}
 

@@ -4,7 +4,7 @@ import com.morpheusdata.core.backup.AbstractBackupProvider
 import com.morpheusdata.core.CloudProvider
 import com.morpheusdata.core.MorpheusContext
 import com.morpheusdata.core.Plugin
-import com.morpheusdata.core.ProvisioningProvider
+import com.morpheusdata.core.providers.ProvisionProvider
 import com.morpheusdata.core.util.ConnectionUtils
 import com.morpheusdata.core.util.HttpApiClient
 import com.morpheusdata.model.AccountCredential
@@ -278,8 +278,13 @@ class OpenstackCloudProvider implements CloudProvider {
 	}
 
 	@Override
-	Collection<ProvisioningProvider> getAvailableProvisioningProviders() {
-		return plugin.getProvidersByType(ProvisioningProvider) as Collection<ProvisioningProvider>
+	Collection<ProvisionProvider> getAvailableProvisionProviders() {
+		return plugin.getProvidersByType(ProvisionProvider) as Collection<ProvisionProvider>
+	}
+
+	@Override
+	Collection<ProvisionProvider> getAvailableProvisioningProviders() {
+		return plugin.getProvidersByType(ProvisionProvider) as Collection<ProvisionProvider>
 	}
 
 	@Override
@@ -288,7 +293,7 @@ class OpenstackCloudProvider implements CloudProvider {
 	}
 
 	@Override
-	ProvisioningProvider getProvisioningProvider(String providerCode) {
+	ProvisionProvider getProvisionProvider(String providerCode) {
 		return getAvailableProvisioningProviders().find { it.code == providerCode }
 	}
 
@@ -530,6 +535,11 @@ class OpenstackCloudProvider implements CloudProvider {
 	@Override
 	String getCode() {
 		return 'openstack-plugin-cloud'
+	}
+
+	@Override
+	Icon getCircularIcon() {
+		return new Icon(path:"openstack-plugin.svg", darkPath: "openstack-plugin-dark.svg")
 	}
 
 	@Override

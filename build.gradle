@@ -8,8 +8,9 @@ buildscript {
 	    maven { url "https://nexus.bertramlabs.com/content/repositories/publicReleases" }
     }
     dependencies {
-        classpath "com.github.jengelman.gradle.plugins:shadow:6.0.0"
+        classpath "com.github.johnrengelman:shadow:8.1.1"
         classpath "io.github.gradle-nexus:publish-plugin:1.0.0"
+	    classpath "com.morpheusdata:morpheus-plugin-gradle:$morpheusGradleVersion"
 	    classpath "com.bertramlabs.plugins:asset-pipeline-gradle:$assetPipelineVersion"
     }
 }
@@ -19,13 +20,18 @@ apply plugin: 'groovy'
 apply plugin: 'idea'
 apply plugin: 'asset-pipeline'
 apply plugin: 'com.github.johnrengelman.shadow'
+apply plugin: 'com.morpheusdata.morpheus-plugin-gradle'
 
 group = 'com.morpheusdata'
 ext.isReleaseVersion = !version.endsWith("SNAPSHOT")
 
+java {
+	sourceCompatibility = JavaVersion.toVersion('25')
+	targetCompatibility = JavaVersion.toVersion('25')
+}
+
 repositories {
 	mavenLocal()
-	jcenter()
 	mavenCentral()
 	maven { url "https://nexus.bertramlabs.com/content/repositories/snapshots" }
 	maven { url "https://nexus.bertramlabs.com/content/repositories/releases" }
@@ -34,11 +40,16 @@ repositories {
 
 configurations {
 	provided
+    configureEach {
+		resolutionStrategy.capabilitiesResolution.all {
+			selectHighestVersion()
+		}
+	}
 }
 
 dependencies {
-	provided 'com.morpheusdata:morpheus-plugin-api:0.13.5-SNAPSHOT'
-	provided "org.codehaus.groovy:groovy-all:$groovyVersion"
+	provided "com.morpheusdata:morpheus-plugin-api:$morpheusApiVersion"
+	provided "org.apache.groovy:groovy-all:$groovyVersion"
 	implementation("com.bertramlabs.plugins:karman-core:${karmanVersion}") {
 		exclude module: 'groovy-all'
 	}
@@ -48,13 +59,11 @@ dependencies {
 	implementation 'org.apache.httpcomponents:httpmime:4.5.13'
 	implementation 'org.apache.httpcomponents:httpasyncclient:4.1.4'
 	implementation 'org.apache.httpcomponents:httpcore-nio:4.4.12'
-	implementation('org.codehaus.groovy.modules.http-builder:http-builder:0.7.1') {
-		exclude module:'xercesImpl'
-	}
-    testImplementation "org.codehaus.groovy:groovy-all:$groovyVersion"
-    testImplementation "org.spockframework:spock-core:$spockVersion"
-	testImplementation 'com.morpheusdata:morpheus-plugin-api:0.13.5-SNAPSHOT'
-	testImplementation 'io.reactivex.rxjava2:rxjava:2.2.0'
+    testImplementation "org.apache.groovy:groovy-all:$groovyVersion"
+    testImplementation platform("org.spockframework:spock-bom:$spockVersion")
+    testImplementation "org.spockframework:spock-core"
+	testImplementation "com.morpheusdata:morpheus-plugin-api:$morpheusApiVersion"
+	testImplementation 'io.reactivex.rxjava3:rxjava:3.1.8'
 	testImplementation "org.slf4j:slf4j-nop:$slf4jVersion"
 	testImplementation "org.slf4j:slf4j-parent:$slf4jVersion"
 	testImplementation 'net.bytebuddy:byte-buddy:1.9.3'
@@ -80,7 +89,7 @@ jar {
 				'Morpheus-Color': '#ffffff',
 				'Morpheus-Labels': 'Plugin, Cloud',
 				'Morpheus-Repo': 'https://github.com/gomorpheus/morpheus-openstack-plugin',
-				'Morpheus-Min-Appliance-Version': "5.5.2"
+				'Morpheus-Min-Appliance-Version': morphApplianceMinVersion
 		)
 	}
 }

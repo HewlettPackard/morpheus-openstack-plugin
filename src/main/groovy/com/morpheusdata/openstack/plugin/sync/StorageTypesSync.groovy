@@ -18,7 +18,7 @@ import com.morpheusdata.openstack.plugin.utils.OpenstackSyncUtils
 import com.morpheusdata.response.ServiceResponse
 import groovy.json.JsonOutput
 import groovy.util.logging.Slf4j
-import io.reactivex.Observable
+import io.reactivex.rxjava3.core.Observable
 
 @Slf4j
 class StorageTypesSync {
