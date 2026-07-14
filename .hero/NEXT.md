@@ -5,7 +5,7 @@ Project shape: see [SNAPSHOT.md](.hero/SNAPSHOT.md).
 <!-- hero:managed-end -->
 
 ---
-updated: 2026-07-14T21:34:53Z
+updated: 2026-07-14T21:35:37Z
 repo: HewlettPackard/morpheus-openstack-plugin
 branch: MORPH-14200-jvm-wide-ssl-trust-override
 ---

@@ -6,18 +6,8 @@
 
 # Hero Ready Queue
 
-_Generated: 2026-07-14T21:34:53Z · 1 ready spec_
+_Generated: 2026-07-14T21:35:37Z · 0 ready specs_
 
-## openstack-getToken-jvm-wide-ssl-trust-override — "OpenStack plugin: JVM-wide SSL trust override in getToken defeats TLS verification for entire process"
-_bug · delivering · horizon: now_
+Queue is empty — every open spec is either blocked or has no `## Kickoff` section to surface.
 
-OpenStack plugin's `getToken()` calls `SSLUtility.trustAllHostnames()`/`trustAllHttpsCertificates()`, which install JVM-wide trust-all SSL defaults for the whole Morpheus process — not just this plugin's request — any time a cloud has "ignore SSL" enabled. Same bug class as OLVM MORPH-14086/14139.
-
-**Status:** triaging — root cause confirmed, fix plan written, no code changed yet (diagnosis-only agent).
-
-**Pick up at:** delete the two `SSLUtility.trustAll*()` calls and the `if(ignoreSsl)` guard at `OpenStackComputeUtility.groovy:3446-3449`, and remove the now-dead `static ignoreSsl = true` field at line 36. The per-request `ignoreSSL: true` already passed in `callApi()`'s `HttpApiClient.RequestOptions` (line 3684) already provides scoped trust-all behavior for the token call — confirmed no other code path needs the JVM-wide override.
-
-→ `.hero/planning/bugs/openstack-gettoken-jvm-wide-ssl-trust-override/spec.md`
-
-**Files:** `src/main/groovy/com/morpheusdata/openstack/plugin/utils/OpenStackComputeUtility.groovy:36`, `:3446-3449`, `:3659-3700` (callApi), `:3376-3399` (getStorageToken)
-**Skip:** migrating to a different SSL-scoping mechanism than `HttpApiClient.RequestOptions.ignoreSSL` — that option already exists and is already in use in the same function; no plugin-core change needed.
+Run `hero list --blocked` to see what's waiting on dependencies, or `hero check` to find specs missing kickoff sections.

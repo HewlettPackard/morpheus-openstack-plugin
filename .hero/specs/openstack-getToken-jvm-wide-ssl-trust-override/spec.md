@@ -1,11 +1,12 @@
 ---
 title: "OpenStack plugin: JVM-wide SSL trust override in getToken defeats TLS verification for entire process"
 type: bug
-status: delivering
+status: completed
 domain: engineering
 tracker_id: MORPH-14200
 root_cause_class: code
 severity: high
+completed_at: 2026-07-14T21:35:30Z
 ---
 
 ## Kickoff
@@ -233,4 +234,17 @@ No existing automated tests reference `SSLUtility`, `ignoreSsl`, or `getToken()`
 ## Changes
 
 - `src/main/groovy/com/morpheusdata/openstack/plugin/utils/OpenStackComputeUtility.groovy` — removed the JVM-wide SSL trust override block (`SSLUtility.trustAllHostnames()`/`trustAllHttpsCertificates()`) from `getToken()`, and removed the now-dead `static ignoreSsl = true` field. `callApi()`'s scoped `ignoreSSL: true` request option is unchanged and remains the sole SSL-tolerance mechanism.
-- `src/test/groovy/com/morpheusdata/openstack/plugin/utils/OpenStackComputeUtilitySpec.groovy` — new regression test (Spock) asserting the class no longer declares an `ignoreSsl` field and no longer references `SSLUtility` anywhere in its source.
+- `src/test/groovy/com/morpheusdata/openstack/plugin/utils/OpenStackComputeUtilitySpec.groovy` — new regression test (Spock) asserting the class no longer declares an `ignoreSsl` field and no longer references `SSLUtility` anywhere in its source, and that `callApi()`'s scoped `ignoreSSL: true` `HttpApiClient.RequestOptions` remains in place.
+
+## Completion Ledger
+
+| # | Item | Status | Evidence |
+|---|---|---|---|
+| 1 | Remove JVM-wide `SSLUtility.trustAllHostnames()`/`trustAllHttpsCertificates()` calls from `getToken()` | DONE | `OpenStackComputeUtility.groovy` diff; `grep -rn SSLUtility` repo-wide returns no matches |
+| 2 | Remove dead `static ignoreSsl = true` field | DONE | `OpenStackComputeUtility.groovy` diff; `grep -rn ignoreSsl` repo-wide returns no matches |
+| 3 | No regression to `callApi()`'s scoped SSL behavior | DONE | `callApi()` left untouched — diff shows only lines 36 and 3446-3449 (old numbering) removed |
+| 4 | `getStorageToken()` left untouched (separate, out-of-scope defect) | DONE | Diff confirms no edits to that method |
+| 5 | Main source compiles | DONE | `./gradlew clean compileGroovy` (JDK 17) → BUILD SUCCESSFUL |
+| 6 | Full `./gradlew test` passes | BLOCKED | Pre-existing, unrelated to this change: `:compileTestGroovy` fails on unresolved `com.morpheusdata.core.cloud.MorpheusComputeZonePoolService` in two pre-existing spec files (`OpenstackCloudProviderSpec.groovy`, `OpenstackOptionSourceProviderSpec.groovy`) due to a stale local `morpheus-plugin-api:1.4.0-SNAPSHOT` cache. Verified via `git stash -u` + re-run on the clean pre-fix tree — identical failure, proving it predates this fix. Not fixed here as it is out of scope for MORPH-14200. |
+| 7 | Regression test added | DONE | `src/test/groovy/com/morpheusdata/openstack/plugin/utils/OpenStackComputeUtilitySpec.groovy` |
+| 8 | Cold delivery audit | DONE | Verdict: SHIP (noteworthy) — see `delivery-audit.md` in this directory |

@@ -1,6 +1,6 @@
 # Project Snapshot — morpheus-openstack-plugin
 
-_Last refreshed: 2026-07-14T21:34:53Z · projected from 11 source nodes_
+_Last refreshed: 2026-07-14T21:35:37Z · projected from 11 source nodes_
 
 ## Surfaces
 
@@ -18,11 +18,11 @@ _None._
 
 ## Recently completed (last 14 days)
 
-_Nothing recent._
+- **(unassigned)** — openstack-getToken-jvm-wide-ssl-trust-override
 
 ## Next up across surfaces
 
-1. **(unassigned)** — `openstack-getToken-jvm-wide-ssl-trust-override` (—, delivering)
+_None._
 
 ## Open risks & blockers
 
