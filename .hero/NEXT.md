@@ -5,7 +5,7 @@ Project shape: see [SNAPSHOT.md](.hero/SNAPSHOT.md).
 <!-- hero:managed-end -->
 
 ---
-updated: 2026-07-14T20:26:53Z
+updated: 2026-07-14T20:28:45Z
 repo: HewlettPackard/morpheus-openstack-plugin
 branch: install-hero
 ---

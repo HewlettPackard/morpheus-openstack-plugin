@@ -1,0 +1,3 @@
+# Auto-switch gh CLI to the personal (open-source) GitHub account when
+# working in this repo. Managed by direnv — see `direnv status`.
+gh auth switch --hostname github.com --user davidray >/dev/null 2>&1 || true

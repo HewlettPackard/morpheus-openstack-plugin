@@ -10,6 +10,8 @@ build/
 out/
 .assetcache
 
+.envrc
+
 # >>> hero gitignore (managed) >>>
 # Per-project local overrides (tokens, personal preferences)
 .hero/hero.local.json
