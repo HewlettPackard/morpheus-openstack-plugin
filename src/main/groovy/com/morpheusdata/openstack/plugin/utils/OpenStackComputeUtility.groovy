@@ -33,7 +33,6 @@ class OpenStackComputeUtility {
 
 	static defaultPassword = 'morpheus'
 
-	static ignoreSsl = true
 	static final Long DEFAULT_SEGMENT_SIZE = 4.5 * 1024 * 1024 * 1024
 	static final UNAUTHORIZED_ERROR = 'Unauthorized'
 	static tokenBuffer = 1000l * 10l //10 second buffer
@@ -3442,11 +3441,6 @@ class OpenStackComputeUtility {
 		def apiPath
 		def body
 		def includeProject = ((projectName?.length() > 0 || projectId) && !skipProject)
-
-		if(ignoreSsl) {
-			com.morpheusdata.core.util.SSLUtility.trustAllHostnames()
-			com.morpheusdata.core.util.SSLUtility.trustAllHttpsCertificates()
-		}
 
 		// Build token request body
 		apiPath = "/${apiVersion}/auth/tokens"
