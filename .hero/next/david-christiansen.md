@@ -1,6 +1,6 @@
 ---
 user: david-christiansen
-updated: 2026-07-14T20:26:53Z
+updated: 2026-07-14T21:42:15Z
 repo: HewlettPackard/morpheus-openstack-plugin
 ---
 
@@ -8,7 +8,9 @@ repo: HewlettPackard/morpheus-openstack-plugin
 
 ## Last user ask
 
-_(none recorded — `hero next ask "..."` to set)_
+> Deliver fix for MORPH-14200: remove JVM-wide SSLUtility trust-all override in OpenStackComputeUtility.getToken(), delete dead ignoreSsl field
+
+_possibly stale — 1 commit(s) since, last set 24m ago_
 
 ## Suggested next prompt
 
